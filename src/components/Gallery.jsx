@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { supabase } from '../supabaseClient'; 
 
 import "./Gallery.css"; 
@@ -139,6 +139,40 @@ export default function Gallery ({session, profile}) {
     }
   }; 
 
+
+  //Smartphone swipe gesture for lightbox
+  const touchStartX = useRef(null);
+  const touchStartY = useRef(null);
+  const SWIPE_THRESHOLD = 50;  //Minimun pixel distance to count as a swipe
+
+  const handleTouchStart = (e) => {
+    const touch = e.touches[0];
+    touchStartX.current = touch.clientX; 
+    touchStartY.current = touch.clientY; 
+  };
+
+  const handleTouchEnd = (e) => {
+    if (touchStartX.current === null || touchStartY.current === null) return; 
+
+    const touch = e.changedTouches[0];
+    const deltaX = touch.clientX - touchStartX.current;
+    const deltaY = touch.clientY - touchStartY.current; 
+
+    touchStartX.current = null; 
+    touchStartY.current = null;
+
+    //Ignore swipe if movement is vertical OR too short
+    if (Math.abs(deltaX) - SWIPE_THRESHOLD || Math.abs(deltaX) < Math.abs(deltaY)) return;   
+    
+    if (deltaX < 0) {
+      handleNext();  //Swipe left -> next image
+
+    } else {
+      handlePrev();  //Swipe right -> previous image
+    }
+  };
+  
+  
 
   return(
     <div className="gallery-container">
