@@ -82,11 +82,11 @@ export default function Gallery ({session, profile}) {
   const handleUpload = async (e) => {
     try {
      setUploading(true);
-     const files = Array.from(e.target.files || []);  
-     if (files.length === 0) return;  
+     const rawFiles = Array.from(e.target.files || []);  
+     if (rawFiles.length === 0) return;  
 
      //Filter to allow only JPG files
-     const filteredFiles = files.filter((file) => {
+     const filteredFiles = rawFiles.filter((file) => {
       const ext = file.name.split('.').pop().toLowerCase(); 
       return file.type === "image/jpeg" || ext === "jpg" || ext === "jpeg";
      }); 
@@ -96,13 +96,13 @@ export default function Gallery ({session, profile}) {
       return;
      }
 
-     if (files.length < rawFiles.length) {
+     if (filteredFiles.length < rawFiles.length) {
       alert("Μερικά αρχεία παραλείφθηκαν επειδή δεν ήταν .jpg / .jpeg.");
      }
      
      //Upload all files and insert DB records in parallel
      await Promise.all(
-       files.map(async (file, index) => {
+       filteredFiles.map(async (file, index) => {
         const fileExt = file.name.split('.').pop(); 
 
         //Append index and random suffix to avoid file name collision in batch
